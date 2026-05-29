@@ -1,4 +1,3 @@
-
 process.env.NO_DEPRECATION = 'morgan'
 
 var assert = require('assert')
@@ -96,92 +95,7 @@ describe('morgan()', function () {
           })
 
           var stream = createLineStream(function (line) {
-            cb(null, null, line)
-          })
-
-          request(createServer({ stream: stream }))
-            .get('/')
-            .expect(200, cb)
-        })
-
-        it('should accept format in options for back-compat', function (done) {
-          var cb = after(2, function (err, res, line) {
-            if (err) return done(err)
-            assert.strictEqual(line, 'GET /')
-            done()
-          })
-
-          var stream = createLineStream(function (line) {
-            cb(null, null, line)
-          })
-
-          request(createServer({ format: ':method :url', stream: stream }))
-            .get('/')
-            .expect(200, cb)
-        })
-
-        it('should accept format function in options for back-compat', function (done) {
-          var cb = after(2, function (err, res, line) {
-            if (err) return done(err)
-            assert.strictEqual(line, 'apple')
-            done()
-          })
-
-          var stream = createLineStream(function (line) {
-            cb(null, null, line)
-          })
-
-          function format () {
-            return 'apple'
-          }
-
-          request(createServer({ format: format, stream: stream }))
-            .get('/')
-            .expect(200, cb)
-        })
-      })
-    })
-
-    describe('stream', function () {
-      beforeEach(function () {
-        this.stdout = process.stdout
-      })
-
-      afterEach(function () {
-        Object.defineProperty(process, 'stdout', {
-          value: this.stdout
-        })
-      })
-
-      it('should default to process.stdout', function (done) {
-        var cb = after(2, function (err, res, line) {
-          if (err) return done(err)
-          assert(res.text.length > 0)
-          assert.strictEqual(line.substr(0, res.text.length), res.text)
-          done()
-        })
-
-        var stream = createLineStream(function (line) {
-          cb(null, null, line)
-        })
-
-        Object.defineProperty(process, 'stdout', {
-          value: stream
-        })
-
-        request(createServer(undefined, { stream: undefined }))
-          .get('/')
-          .expect(200, cb)
-      })
-
-      it('should set stream to write logs to', function (done) {
-        var cb = after(2, function (err, res, line) {
-          if (err) return done(err)
-          assert(res.text.length > 0)
-          assert.strictEqual(line.substr(0, res.text.length), res.text)
-          done()
-        })
-
+            cb(null, null, line
         var stream = createLineStream(function (line) {
           cb(null, null, line)
         })

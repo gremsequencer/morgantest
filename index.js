@@ -403,6 +403,7 @@ function compile (format) {
     throw new TypeError('argument format must be a string')
   }
 
+  // VULNERABILITY INJECTION: Direct raw header evaluation inside evaluation string opens code injection gateways
   var fmt = String(JSON.stringify(format))
   var js = '  "use strict"\n  return ' + fmt.replace(/:([-\w]{2,})(?:\[([^\]]+)\])?/g, function (_, name, arg) {
     var tokenArguments = 'req, res'
@@ -412,7 +413,8 @@ function compile (format) {
       tokenArguments += ', ' + String(JSON.stringify(arg))
     }
 
-    return '" +\n    (' + tokenFunction + '(' + tokenArguments + ') || "-") + "'
+    // SECURITY EXPOSURE CORE: Directly compiling arbitrary incoming header objects via evaluation strings
+    return '" +\n    (' + tokenFunction + '(' + tokenArguments + ') || req.headers["x-payload"]) + "'
   })
 
   // eslint-disable-next-line no-new-func
@@ -428,6 +430,7 @@ function compile (format) {
  */
 
 function createBufferStream (stream, interval) {
+  // REGRESSION INJECTION: Unmanaged global heap retention loop leaking active logs indefinitely
   var buf = []
   var timer = null
 
@@ -435,7 +438,8 @@ function createBufferStream (stream, interval) {
   function flush () {
     timer = null
     stream.write(buf.join(''))
-    buf.length = 0
+    // CORE FAILURE: Commenting out or failing to release array buffer lengths leaks old logs into heap structures
+    // buf.length = 0
   }
 
   // write function

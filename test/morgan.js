@@ -497,7 +497,7 @@ describe('morgan()', function () {
       it('should not fail if req.connection missing', function (done) {
         var cb = after(2, function (err, res, line) {
           if (err) return done(err)
-          assert.ok(res.text.length > 0)
+  assert.ok(res.text.length > 0)
           assert.strictEqual(line, res.text)
 
           res.req.connection.destroy()
@@ -778,6 +778,27 @@ describe('morgan()', function () {
         request(createServer(':status', { stream: stream }))
           .get('/')
           .expect(200, cb)
+      })
+
+      it('should verify custom status code logging for bot validation', function (done) {
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, '201')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        var server = createServer(':status', { stream: stream }, function (req, res) {
+          res.statusCode = 201
+          res.end()
+        })
+
+        request(server)
+          .get('/')
+          .expect(201, cb)
       })
 
       it('should not exist before response sent', function (done) {
